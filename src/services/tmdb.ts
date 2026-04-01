@@ -1,4 +1,4 @@
-import type { Movie, MovieDetails, Genre, CastMember, TrailerVideo } from '../types'
+import type { Movie, MovieDetails, CastMember, TrailerVideo } from '../types'
 
 const BASE = 'https://api.themoviedb.org/3'
 const IMAGE_BASE = 'https://image.tmdb.org/t/p'
@@ -7,7 +7,7 @@ const apiKey = import.meta.env.VITE_TMDB_API_KEY
 
 export const hasTmdbKey = Boolean(apiKey?.trim())
 
-function imageUrl(path: string | null, size: 'w500' | 'w780' | 'original' = 'w500') {
+function imageUrl(path: string | null | undefined, size: 'w500' | 'w780' | 'original' = 'w500') {
   if (!path) return 'https://placehold.co/500x750/1a1a1a/666?text=No+poster'
   return `${IMAGE_BASE}/${size}${path}`
 }
@@ -155,8 +155,16 @@ export async function getMovieVideos(movieId: number): Promise<TrailerVideo[]> {
   if (!apiKey) return []
   const url = `${BASE}/movie/${movieId}/videos?api_key=${apiKey}`
   const data = await fetchJson<{ results: { id: string; key: string; name: string; site: string; type: string }[] }>(url)
-  const videos = (data.results ?? []).filter((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
-  return videos.slice(0, 3).map((v) => ({ id: v.id, key: v.key, name: v.name, site: v.site, type: v.type }))
+  const videos = (data.results ?? [])
+    .filter((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser'))
+    .map((v) => ({ id: v.id, key: v.key, name: v.name, site: v.site, type: v.type }))
+
+  if (!videos.length) return []
+
+  const officialTrailer = videos.find(
+    (v) => v.type === 'Trailer' && /official trailer/i.test(v.name),
+  )
+  return [officialTrailer ?? videos[0]]
 }
 
 function getMockMovieDetails(movieId: number): MovieDetails | null {

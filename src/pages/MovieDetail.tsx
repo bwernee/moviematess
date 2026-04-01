@@ -159,11 +159,18 @@ export default function MovieDetail() {
             <div className="movie-detail-trailer">
               <iframe
                 title={trailer.name}
-                src={`https://www.youtube.com/embed/${trailer.key}?rel=0`}
+                src={`https://www.youtube.com/embed/${trailer.key}?rel=0&playsinline=1&origin=${encodeURIComponent(window.location.origin)}`}
+                loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
             </div>
+            <p className="movie-detail-trailer-fallback">
+              If this trailer is blocked or shows an embed error, open it directly on YouTube.
+              <a href={`https://www.youtube.com/watch?v=${trailer.key}`} target="_blank" rel="noreferrer">
+                Watch on YouTube
+              </a>
+            </p>
           </section>
         ) : null}
 

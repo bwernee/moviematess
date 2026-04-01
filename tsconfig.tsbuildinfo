@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/icons.tsx","./src/pages/friends.tsx","./src/pages/home.tsx","./src/pages/moviedetail.tsx","./src/pages/profile.tsx","./src/pages/search.tsx","./src/pages/watchlist.tsx","./src/services/tmdb.ts","./src/types/index.ts"],"errors":true,"version":"5.6.3"}
